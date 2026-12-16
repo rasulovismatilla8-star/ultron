@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U.L.T.R.O.N.</title>
+  <link rel="stylesheet" href="hud.css?v=9">
+</head>
+<body class="v5" data-page="home" data-state="idle">
+  <div id="boot" aria-hidden="true"><div class="boot-in"><div class="boot-logo">U.L.T.R.O.N.</div><ul></ul><div class="boot-bar"><i></i></div></div></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="planet" aria-hidden="true"></div>
+
+  <!-- верхняя строка: логотип, девиз, статус, окно -->
+  <header class="topbar pywebview-drag-region">
+    <div class="brand">
+      <svg class="brand-mark v5-logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L3 28h6l7-14 7 14h6z"/><path d="M11 22h10"/></svg>
+      <div class="brand-text"><span class="brand-name">U.L.T.R.O.N.</span><span class="brand-sub">Your Personal AI Assistant</span></div>
+      <span class="brand-ver">v4.0</span>
+    </div>
+    <div class="tagline" aria-hidden="true"><span>THINK.</span><span>CREATE.</span><span>ACHIEVE.</span></div>
+    <div class="win">
+      <span class="online" id="online"><i></i><span>Online</span></span>
+      <button type="button" class="brain-chip" id="brainChip" title="Режим Ультрона — выбрать мозг" aria-label="Режим Ультрона: выбрать модель">
+        <svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 0V6a2 2 0 00-3-2zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 0"/></svg>
+        <i id="brainDot"></i><span id="brainName">мозг…</span><b aria-hidden="true">▾</b></button>
+      <span class="quota-chip" id="quotaChip" hidden title="Бесплатные запросы OpenRouter на сегодня (мозг и Agent Room)"><i></i><span id="quotaText">—</span></span>
+      <button type="button" class="vision-chip off" id="visionChip" title="Зрение ALTRON: понимать, что на экране (нажми, чтобы включить/выключить)" aria-label="Зрение ALTRON">
+        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span id="visionText">Зрение</span></button>
+      <span class="quote" id="quote" hidden>«Всегда рядом. На шаг впереди.»</span>
+      <button type="button" class="icon-btn" id="btnLayout" title="Панели: скрыть, поменять местами" aria-label="Настроить панели">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg></button>
+      <button type="button" class="icon-btn" data-side="settings" title="Настройки" aria-label="Настройки">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+      <button type="button" class="icon-btn corner-btn" id="btnCompact" title="В угол — дальше все разговоры в маленьком окошке" aria-label="Перейти в режим «в углу»">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="6" width="7" height="5" rx="1"/></svg><span>В угол</span></button>
+      <button type="button" class="icon-btn desk" id="btnMin" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="icon-btn desk" id="btnFull" title="Во весь экран" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+      <button type="button" class="icon-btn desk close" id="btnClose" title="Спрятать в трей" aria-label="Спрятать"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </header>
+
+  <!-- боковое меню -->
+  <aside class="sidebar">
+    <nav class="pages side-nav" aria-label="Страницы">
+      <button type="button" data-page="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg><span><b>Главная</b><small>Центр управления</small></span></button>
+      <button type="button" data-page="perf"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span><b>Производительность</b><small>CPU · GPU · RAM</small></span></button>
+      <button type="button" data-page="memory"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 0V6a2 2 0 00-3-2zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 0"/></svg><span><b>Память</b><small>Воспоминания и контекст</small></span></button>
+      <button type="button" data-page="room"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span><b>Agent Room</b><small>Автономные агенты</small></span></button>
+      <button type="button" data-page="portfolio"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 00-.9-2.4c3-.3 6.2-1.5 6.2-6.7a5.2 5.2 0 00-1.4-3.6 4.8 4.8 0 00-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 00-6.6 0C6.1 1.9 5 2.2 5 2.2a4.8 4.8 0 00-.1 3.6 5.2 5.2 0 00-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3 3 0 00-.9 2.3V22"/></svg><span><b>Портфолио</b><small>GitHub и проекты</small></span></button>
+      <button type="button" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span><b>Настройки</b><small>Голос, ключи, тема</small></span></button>
+    </nav>
+    <div class="brand-card" title="Dream Industries — Dream Bigger.">
+      <div class="bc-word">DREAM<br>INDUSTRIES</div>
+      <div class="bc-slogan">Dream Bigger.</div>
+    </div>
+  </aside>
+
+  <!-- ГЛАВНАЯ -->
+  <main class="page page-home" id="pageHome">
+    <!-- левая колонка -->
+    <section class="v5-col v5-left">
+      <article class="panel v5-mon" data-panel="system">
+        <h2>Системный монитор <button type="button" class="link" data-side="perf-go" title="Подробнее">→</button></h2>
+        <div class="gauges">
+          <div class="gauge" data-g="cpu"><svg viewBox="0 0 100 100"><circle class="gt" cx="50" cy="50" r="42"/><circle class="gv" cx="50" cy="50" r="42"/></svg><div class="gl"><small>CPU</small><b id="gCpu">—</b><em id="gCpuSub"></em></div></div>
+          <div class="gauge" data-g="gpu"><svg viewBox="0 0 100 100"><circle class="gt" cx="50" cy="50" r="42"/><circle class="gv" cx="50" cy="50" r="42"/></svg><div class="gl"><small>GPU</small><b id="gGpu">—</b><em id="gGpuSub"></em></div></div>
+          <div class="gauge" data-g="ram"><svg viewBox="0 0 100 100"><circle class="gt" cx="50" cy="50" r="42"/><circle class="gv" cx="50" cy="50" r="42"/></svg><div class="gl"><small>RAM</small><b id="gRam">—</b><em id="gRamSub"></em></div></div>
+        </div>
+        <canvas class="mon-chart" id="monChart" width="600" height="90" aria-hidden="true"></canvas>
+        <dl class="sys" id="sys" hidden>
+          <div><dt>CPU</dt><dd id="sCpu">—</dd><canvas class="spark" data-key="cpu" width="150" height="26"></canvas></div>
+          <div><dt>GPU</dt><dd id="sGpu">—</dd><canvas class="spark" data-key="gpu" width="150" height="26"></canvas></div>
+          <div><dt>RAM</dt><dd id="sRam">—</dd><canvas class="spark" data-key="ram" width="150" height="26"></canvas></div>
+          <div><dt>Диск</dt><dd id="sDisk">—</dd><span class="bar"><i id="sDiskBar"></i></span></div>
+          <div><dt>Сеть</dt><dd id="sNet">—</dd><span></span></div>
+          <div id="batRow" hidden><dt>Батарея</dt><dd id="sBat">—</dd><span class="bar"><i id="sBatBar"></i></span></div>
+        </dl>
+      </article>
+
+      <article class="panel v5-router" data-panel="router">
+        <h2>Model Router <button type="button" class="link" data-side="models" title="Все модели">→</button></h2>
+        <div class="router-cur" id="routerCur">
+          <span class="rc-ico" id="rcIco">✺</span>
+          <div class="rc-main"><b id="rcName">—</b><span id="rcModel">—</span><small id="rcNote">Загружаю…</small></div>
+          <span class="rc-badge" id="rcBadge">Активна</span>
+        </div>
+        <div class="router-strip"><button type="button" class="rs-arrow" id="rsPrev" aria-label="Назад">‹</button><div class="rs-list" id="rsList"></div><button type="button" class="rs-arrow" id="rsNext" aria-label="Вперёд">›</button></div>
+      </article>
+
+      <article class="panel v5-actions" data-panel="actions">
+        <h2>Быстрые действия</h2>
+        <div class="actions" id="actions">
+          <button type="button" data-say="открой vs code"><svg viewBox="0 0 24 24"><path d="M17 3l4 2v14l-4 2L7 13l-4 3-1-1V9l1-1 4 3 10-8zM17 8l-5 4 5 4z"/></svg><span>Открыть VS Code</span></button>
+          <button type="button" data-mode="gaming"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 013 6l-1 2a2 2 0 01-3 0l-2-2H9l-2 2a2 2 0 01-3 0l-1-2a4 4 0 013-6z"/><path d="M8 11v3M6.5 12.5h3M16 12h.01M18 13h.01"/></svg><span>Запустить игру</span></button>
+          <button type="button" data-say="сделай скриншот"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg><span>Сделать скриншот</span></button>
+          <button type="button" data-mode="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Режим фокус</span></button>
+          <button type="button" data-mode="programming"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Код</span></button>
+          <button type="button" data-say="открой браузер"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Браузер</span></button>
+          <button type="button" data-say="выключи компьютер" class="danger"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.4 6.4a8 8 0 1011.2 0"/></svg><span>Выключить ПК</span></button>
+          <button type="button" data-say="перезагрузи компьютер" class="danger"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0115.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 01-15.5 6.3L3 16M3 21v-5h5"/></svg><span>Перезагрузка</span></button>
+        </div>
+        <div class="custom-modes" id="customModes"></div>
+      </article>
+    </section>
+
+    <!-- центр: голографическая Земля -->
+    <section class="v5-center">
+      <div class="core-wrap globe-wrap">
+        <canvas id="core" width="700" height="620" aria-hidden="true"></canvas>
+        <div class="core-label globe-label">
+          <div class="core-name">U.L.T.R.O.N.</div>
+          <div class="core-state" id="coreState" role="status" aria-live="polite">Онлайн</div>
+        </div>
+      </div>
+      <div class="task-line" id="taskLine" hidden><span>Текущая задача:</span> <b id="taskText"></b></div>
+
+      <article class="dialog" id="dialog" aria-live="polite">
+        <div class="dialog-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9l4 7 4-7z"/></svg></div>
+        <div class="dialog-body">
+          <div class="dialog-user" id="dlgUser"></div>
+          <div class="dialog-text" id="dlgText">Здравствуй. Загружаю данные…</div>
+          <div class="dialog-steps" id="dlgSteps"></div>
+          <div class="dialog-files" id="dlgFiles"></div>
+        </div>
+      </article>
+
+      <div class="ai-chips" role="toolbar" aria-label="Режимы ИИ">
+        <button type="button" class="ai-chip" data-ai="pilot" title="Ультрон сам выполнит задачу мышью и клавиатурой (Стоп — Ctrl+Alt+S)"><span>🛸</span>Автопилот</button>
+        <button type="button" class="ai-chip" data-ai="read" title="Перескажет страницу, статью или книгу, открытую на экране"><span>📖</span>Перескажи экран</button>
+        <button type="button" class="ai-chip" data-ai="math" title="Репетитор по математике: решает по шагам и проверяет ответ"><span>∑</span>Математика</button>
+        <button type="button" class="ai-chip" data-ai="bot" title="Робот найдёт проблему на экране (Ctrl+Alt+V)"><span>🤖</span>Найди проблему</button>
+      </div>
+
+      <div class="voicebar">
+        <button type="button" class="mic" id="btnMic" aria-label="Говорить"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+        <div class="vb-mid">
+          <canvas id="wave" width="520" height="44" aria-hidden="true"></canvas>
+          <form id="askForm" class="ask" autocomplete="off">
+            <input id="askInput" type="text" placeholder="Скажите, что сделать…" aria-label="Сообщение для Ультрона">
+          </form>
+        </div>
+        <button type="button" class="stop" id="btnStop" aria-label="Замолчать" title="Замолчать (Ctrl+Alt+S)"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg></button>
+        <button type="button" class="send" id="btnSend" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></button>
+      </div>
+      <div class="lastcmd"><span>Последняя команда:</span> <b id="lastCmd">—</b></div>
+    </section>
+
+    <!-- правая колонка -->
+    <section class="v5-col v5-right">
+      <article class="panel v5-clockwx" data-panel="clock">
+        <div class="cw-top">
+          <div><div class="time" id="clock">--:--</div><div class="date" id="date">—</div></div>
+        </div>
+        <div class="wx" id="wx" data-panel-inner="weather">
+          <svg class="skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+            <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#0a2a55" stop-opacity=".9"/></linearGradient></defs>
+            <path fill="url(#skyG)" d="M0 120V96h14v-8h10v14h8V80h12v22h6V90h10v12h8V70h4v-6h6v6h4v38h8V86h14v22h6V60h16v48h6V92h10v16h10V74l8-6 8 6v34h6V84h12v24h4V96h8v12h10V88h6v-6h8v6h6v20h8V78h14v30h4V60h4V40h2V18h2v-8h1V2h1v8h1v8h2v22h2v20h4v48h8V82h12v26h6V94h10v14h10V72h16v36h8V90h12v18h14V86h10v34z"/>
+            <g fill="#bfe8ff" opacity=".8"><rect x="118" y="66" width="2" height="2"/><rect x="124" y="72" width="2" height="2"/><rect x="232" y="88" width="2" height="2"/><rect x="300" y="80" width="2" height="2"/><rect x="306" y="92" width="2" height="2"/><rect x="66" y="84" width="2" height="2"/><rect x="350" y="96" width="2" height="2"/></g>
+            <circle cx="257" cy="8" r="2.4" fill="#ff5d73"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></circle>
+          </svg>
+          <div class="wx-now"><span class="wx-icon" id="wxIcon"></span>
+            <div><div class="wx-temp" id="wxTemp">—</div><div class="wx-text" id="wxText"></div><div class="wx-city" id="wxCity">—</div></div>
+            <button type="button" class="link wx-ref" id="wxRefresh" title="Обновить погоду">↻</button></div>
+          <div class="wx-days" id="wxDays"></div>
+          <div class="wx-meta" id="wxMeta"></div>
+        </div>
+      </article>
+
+      <article class="panel v5-agents" data-panel="agents">
+        <h2>Agent Network <button type="button" class="link" data-side="room-go" title="Открыть Agent Room">→</button><span class="ag-count" id="agCount"><i></i>Активные агенты: —</span></h2>
+        <div class="agents" id="agents"></div>
+      </article>
+
+    </section>
+
+    <!-- нижний ряд -->
+    <section class="v5-bottom">
+      <article class="panel v5-repos" data-panel="repos">
+        <h2>Проекты и репозитории <button type="button" class="link" data-side="portfolio-go" title="Портфолио">→</button></h2>
+        <div class="repos-body">
+          <div class="repos-main">
+            <svg class="gh-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg>
+            <div><b id="ghRepos">—</b><small>Репозиториев</small><em id="ghPub"></em></div>
+          </div>
+          <canvas class="repos-chart" id="ghChart" width="320" height="90" aria-hidden="true"></canvas>
+        </div>
+        <div class="repos-foot"><span id="ghLogin">GitHub: —</span><span class="repos-recent" id="ghRecent"></span></div>
+      </article>
+
+      <article class="panel v5-perf" data-panel="perfmini">
+        <h2>Производительность системы</h2>
+        <div class="perf-body">
+          <canvas class="perf-chart" id="perfChart" width="380" height="110" aria-hidden="true"></canvas>
+          <dl class="perf-kv">
+            <div><dt>Загрузка CPU</dt><dd id="pkCpu">—</dd></div>
+            <div><dt>Загрузка GPU</dt><dd id="pkGpu">—</dd></div>
+            <div><dt>Память</dt><dd id="pkRam">—</dd></div>
+            <div><dt>Сеть</dt><dd id="pkNet">—</dd></div>
+            <div><dt>Диск</dt><dd id="pkDisk">—</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="panel v5-events" data-panel="events">
+        <div class="ev-tabs" role="tablist" aria-label="Лента">
+          <button type="button" data-ev="act" aria-pressed="true">Последние действия</button>
+          <button type="button" data-ev="news" aria-pressed="false">Новости</button>
+          <button type="button" data-ev="plan" aria-pressed="false">План</button>
+          <button type="button" data-ev="voice" aria-pressed="false">Голос</button>
+          <button type="button" data-ev="vision" aria-pressed="false">Зрение</button>
+          <button type="button" data-ev="cam" aria-pressed="false">Камера</button>
+        </div>
+        <div class="ev-pane" data-pane="act"><ul class="act-list" id="actList"><li class="empty-note">Здесь появятся твои команды и события.</li></ul></div>
+        <div class="ev-pane news-panel" data-pane="news" hidden>
+          <div class="news-head"><span class="news-upd" id="newsUpd"></span><button type="button" class="link" id="newsRefresh" title="Обновить сейчас" aria-label="Обновить новости">↻</button></div>
+          <div class="news-tabs" id="newsTabs" role="tablist" aria-label="Разделы новостей"></div>
+          <ul class="news-list" id="newsList" aria-live="polite"><li class="empty-note">Загружаю новости…</li></ul>
+        </div>
+        <div class="ev-pane" data-pane="plan" hidden>
+          <ul class="plan" id="plan"></ul>
+          <form class="plan-add" id="planForm"><input id="planInput" type="text" placeholder="Добавить пункт…" aria-label="Новый пункт плана"><button type="submit" aria-label="Добавить">+</button></form>
+          <ul class="rems" id="rems"></ul>
+        </div>
+        <div class="ev-pane" data-pane="voice" hidden>
+          <div class="dev-row"><span class="dot" id="micDot"></span><span id="micText">Микрофон…</span></div>
+          <div class="toggles">
+            <label class="tg"><input type="checkbox" id="tgWake"><span>Слово «Ультрон»</span></label>
+            <label class="tg"><input type="checkbox" id="tgClap"><span>Два хлопка</span></label>
+            <label class="tg"><input type="checkbox" id="tgMic"><span>Слушать</span></label>
+          </div>
+        </div>
+        <div class="ev-pane vision-pane" data-pane="vision" hidden>
+          <div class="vis-head">
+            <span class="vis-dot" id="visDot"></span>
+            <span id="visState">Зрение выключено</span>
+            <button type="button" class="btn small" id="visToggle" style="margin-left:auto">Включить</button>
+          </div>
+          <div class="vis-now" id="visNow"></div>
+          <div class="vis-modes" id="visModes" role="group" aria-label="Режим зрения">
+            <button type="button" data-vm="eco" title="Реже смотреть, меньше нагрузка">Эко</button>
+            <button type="button" data-vm="balanced" title="Обычный режим">Баланс</button>
+            <button type="button" data-vm="performance" title="Чаще смотреть">Максимум</button>
+          </div>
+          <ul class="vis-events" id="visEvents"></ul>
+          <div class="vis-priv" id="visPriv">Банки, менеджеры паролей и приватные окна не отслеживаются. Картинки экрана никуда не отправляются — ALTRON смотрит на пиксели только когда ты сам спросишь «что на экране».</div>
+        </div>
+        <div class="ev-pane" data-pane="cam" hidden>
+          <div class="cam-head"><span class="cam-gesture" id="camGesture"></span><span class="cam-state" id="camState">Выключена</span></div>
+          <div class="cam-view" id="camView">
+            <img id="camImg" alt="Изображение с камеры" hidden>
+            <div class="cam-off" id="camOff">
+              <svg viewBox="0 0 24 24"><path d="M3 7h3l2-2h8l2 2h3v12H3z"/><circle cx="12" cy="13" r="4"/><path d="M3 3l18 18"/></svg>
+              <span id="camHint">Камера выключена. Включается только по твоей просьбе.</span>
+            </div>
+          </div>
+          <button type="button" class="btn" id="btnCam">Включить режим жестов</button>
+        </div>
+      </article>
+
+      <div class="holo-bot" id="holoBot" title="Нажми — робот найдёт проблему на экране (Ctrl+Alt+V)" role="button" tabindex="0" aria-label="Робот-помощник: найти проблему на экране">
+        <canvas id="holoBotCv" width="200" height="220" aria-hidden="true"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПРОИЗВОДИТЕЛЬНОСТЬ -->
+
+  <main class="page page-perf" id="pagePerf" hidden>
+    <article class="panel wide">
+      <h2>Ультрон</h2>
+      <div class="kv" id="perfSelf"></div>
+    </article>
+    <article class="panel wide">
+      <h2>Модели ИИ</h2>
+      <div class="kv" id="perfModels"></div>
+    </article>
+    <article class="panel wide">
+      <h2>Система</h2>
+      <div class="kv" id="perfSys"></div>
+    </article>
+    <article class="panel wide span2">
+      <h2>Тяжёлые программы</h2>
+      <table class="tbl"><thead><tr><th>Программа</th><th>Память</th><th>CPU</th><th>Процессов</th></tr></thead><tbody id="perfProcs"></tbody></table>
+    </article>
+  </main>
+
+  <!-- ПАМЯТЬ -->
+  <main class="page page-memory" id="pageMemory" hidden>
+    <article class="panel wide span2">
+      <h2>Что я о тебе знаю</h2>
+      <form class="plan-add" id="factForm"><input id="factInput" type="text" placeholder="Добавить факт, например «Меня зовут Исмат»" aria-label="Новый факт"><button type="submit" aria-label="Добавить">+</button></form>
+      <ul class="facts" id="facts"></ul>
+    </article>
+    <article class="panel wide">
+      <h2>Проекты</h2>
+      <ul class="list" id="projects"></ul>
+    </article>
+    <article class="panel wide">
+      <h2>История задач</h2>
+      <ul class="list" id="taskHist"></ul>
+      <button type="button" class="btn ghost" id="btnClearHistory">Забыть текущий разговор</button>
+    </article>
+  </main>
+
+  <!-- AGENT ROOM: команда ИИ-агентов -->
+  <main class="page page-room" id="pageRoom" hidden>
+    <section class="panel wide room-stage">
+      <div class="room-head">
+        <h2>Agent Room</h2>
+        <span class="room-status" id="roomStatus">команда отдыхает</span>
+        <ol class="room-pipe" id="roomPipe" aria-label="Этапы работы команды"></ol>
+      </div>
+      <div class="room-view">
+        <canvas id="roomCanvas" aria-label="Комната агентов: персонажи и их действия"></canvas>
+        <div class="room-ask" id="roomAsk" hidden role="dialog" aria-labelledby="roomAskTitle">
+          <div class="ra-head"><span class="ra-avatar" aria-hidden="true">✦</span>
+            <div><b id="roomAskTitle">Креатор уточняет</b><small id="roomAskTask"></small></div></div>
+          <ol class="ra-list" id="roomAskList"></ol>
+          <textarea id="roomAskInput" rows="3" placeholder="Ответьте коротко, например: «неон, со звуками и рекордами, для ПК»" aria-label="Ответы на вопросы креатора"></textarea>
+          <div class="ra-btns">
+            <button type="button" class="btn" id="roomAskGo">Запустить команду</button>
+            <button type="button" class="btn ghost" id="roomAskSkip">На твой вкус</button>
+            <button type="button" class="btn ghost" id="roomAskCancel">Отмена</button>
+          </div>
+        </div>
+        <div class="room-done" id="roomDone" hidden>
+          <div class="rd-title" id="roomDoneTitle">Проект готов</div>
+          <div class="rd-sum" id="roomDoneSum"></div>
+          <div class="rd-btns">
+            <button type="button" class="btn" id="roomOpenCode">Открыть в VS Code</button>
+            <button type="button" class="btn ghost" id="roomOpenWeb">Открыть в браузере</button>
+            <button type="button" class="btn ghost" id="roomDoneClose">Скрыть</button>
+          </div>
+        </div>
+      </div>
+      <form class="room-task" id="roomForm">
+        <input id="roomInput" type="text" placeholder="Задача для команды, например «Напиши игру змейка на Python и протестируй»" aria-label="Задача для команды агентов">
+        <button type="submit" class="btn" id="roomRun">Запустить команду</button>
+      </form>
+      <p class="hint" id="roomHint"></p>
+    </section>
+    <aside class="room-side">
+      <article class="panel wide">
+        <h2>Команда</h2>
+        <div class="room-roles" id="roomRoles"></div>
+      </article>
+      <article class="panel wide">
+        <h2>Ход работы</h2>
+        <ol class="room-log" id="roomLog"></ol>
+        <p class="hint" id="roomResult"></p>
+      </article>
+    </aside>
+    <datalist id="orModels"></datalist>
+  </main>
+
+  <!-- ПОРТФОЛИО: проекты в папке пользователя -->
+  <main class="page page-portfolio" id="pagePortfolio" hidden>
+    <div class="pf-head">
+      <h2>Портфолио</h2><span class="small" id="pfRoot"></span>
+      <div class="pf-filter" id="pfFilter" role="tablist">
+        <button type="button" data-f="all" aria-pressed="true">Все</button><button type="button" data-f="ultron" aria-pressed="false">Сделал Ультрон</button>
+        <button type="button" data-f="web" aria-pressed="false">Сайты и игры</button><button type="button" data-f="python" aria-pressed="false">Python</button>
+        <button type="button" data-f="pub" aria-pressed="false" class="pf-pub-tab">🌐 Опубликованные <b id="pfPubCount">0</b></button>
+      </div>
+    </div>
+    <div class="pf-grid" id="pfGrid"><p class="small">Загружаю проекты…</p></div>
+  </main>
+
+  <!-- доработка проекта командой -->
+  <div class="modal" id="improve" hidden role="dialog" aria-modal="true" aria-labelledby="improveTitle">
+    <div class="modal-box">
+      <h3 id="improveTitle">Доработать проект</h3>
+      <p class="small" id="improveName"></p>
+      <textarea id="improveInput" rows="4" placeholder="Что сделать? Например: «добавь уровни, босса и таблицу рекордов»" aria-label="Что доработать"></textarea>
+      <p class="small">Перед правками сделаю резервную копию проекта.</p>
+      <div class="modal-btns"><button type="button" class="btn" id="improveGo">Отдать команде</button><button type="button" class="btn ghost" id="improveCancel">Отмена</button></div>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ -->
+  <main class="page page-settings" id="pageSettings" hidden>
+    <div class="settings" id="settings"></div>
+  </main>
+
+  <!-- подтверждение опасного действия -->
+  <div class="modal" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirmText">
+    <div class="modal-box">
+      <p id="confirmText"></p>
+      <div class="modal-btns"><button type="button" class="btn" id="cYes">Да</button><button type="button" class="btn ghost" id="cNo">Нет</button></div>
+    </div>
+  </div>
+
+  <!-- «Режим Ультрона»: выбор мозга -->
+  <div class="modal brain-modal" id="brainModal" hidden role="dialog" aria-modal="true" aria-labelledby="brainTitle">
+    <div class="modal-box brain-box">
+      <div class="bm-head">
+        <div><h3 id="brainTitle">Режим Ультрона</h3><p class="small" id="brainSub">Выберите, чем думает Ультрон: Claude или бесплатные модели в облаке.</p></div>
+        <button type="button" class="icon-btn" id="brainClose" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="bm-body" id="brainGroups"><p class="small">Загружаю список моделей…</p></div>
+      <div class="bm-foot"><span class="small">Голосом: «Ультрон, переключись на Sonnet» или «поставь модель Гемма».</span>
+        <button type="button" class="btn small" id="brainCheck">Проверить текущий мозг</button></div>
+    </div>
+  </div>
+
+  <!-- настройка панелей -->
+  <div class="modal" id="layout" hidden role="dialog" aria-modal="true" aria-labelledby="layoutTitle">
+    <div class="modal-box">
+      <h3 id="layoutTitle">Панели</h3>
+      <div id="layoutList" class="layout-list"></div>
+      <p class="small">Порядок внутри колонки меняется перетаскиванием заголовка панели.</p>
+      <div class="modal-btns"><button type="button" class="btn ghost" id="lSwap">Поменять колонки местами</button><button type="button" class="btn ghost" id="lReset">Сбросить</button><button type="button" class="btn" id="lClose">Готово</button></div>
+    </div>
+  </div>
+
+  <!-- камера на весь экран: голограммы приложений и окон -->
+  <div class="stage" id="stage" hidden>
+    <img id="stageImg" alt="Изображение с камеры">
+    <canvas id="stageSkel" aria-hidden="true"></canvas>
+    <div class="stage-top">
+      <span class="stage-chip live" id="stageState">● Камера</span>
+      <span class="stage-chip" id="stageGesture">покажи руку</span>
+      <span class="stage-sp"></span>
+      <button type="button" class="stage-btn s-hit accent" id="stageMouse">🖱 Палец — мышь Windows</button>
+      <button type="button" class="stage-btn s-hit" id="stageMin">Свернуть</button>
+      <button type="button" class="stage-btn s-hit danger" id="stageOff">✕ Выключить камеру</button>
+    </div>
+    <div class="holo-head">
+      <button type="button" class="holo-arrow s-hit" id="holoPrev" aria-label="Предыдущая страница">‹</button>
+      <div class="holo-title"><span id="holoTitle">Открытые окна</span><span class="holo-dots" id="holoDots"></span></div>
+      <button type="button" class="holo-arrow s-hit" id="holoNext" aria-label="Следующая страница">›</button>
+    </div>
+    <div class="holo-scene"><div class="holo-grid" id="holoGrid" role="list"></div></div>
+    <div class="holo-frame" id="holoFrame" hidden><span class="hf-title" id="holoFrameTitle"></span><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+    <div class="stage-legend" id="stageLegend">☝ палец — курсор &nbsp;·&nbsp; 👆 <b>тычок</b> пальцем — нажать (или задержать на кнопке 2 с) &nbsp;·&nbsp; 👋 махнуть ладонью — листать &nbsp;·&nbsp; ✋ ладонь 1 с — назад &nbsp;·&nbsp; ✊ кулак 1 с — выключить</div>
+    <div class="s-cursor" id="stageCursor" hidden><i></i></div>
+  </div>
+
+  <!-- режим жестов: виртуальные кнопки -->
+  <div class="gesture" id="gesture" hidden role="dialog" aria-label="Панель жестов">
+    <div class="g-head"><span class="g-page" id="gPageTitle"></span><span class="g-dots" id="gDots"></span></div>
+    <div class="g-grid" id="gGrid"></div>
+    <div class="g-hint">☝ навести · 🤏 щипок или задержи палец — нажать · 👈 👉 свайп — страницы · ✊ кулак — закрыть · ✋ держи ладонь — стоп</div>
+    <div class="g-cursor" id="gCursor" hidden></div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script src="hud.js?v=9"></script>
+</body>
+</html>

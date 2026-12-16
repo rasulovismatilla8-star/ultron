@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ULTRON</title>
+  <meta name="description" content="Личный ИИ-ассистент ULTRON">
+  <meta name="theme-color" content="#07060f">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ULTRON">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/orbitron.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=23">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="nebula" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" id="logo">ULTRON</span>
+        <button class="pill" id="pcStatus" type="button" title="Состояние компьютера">
+          <i class="dot"></i><span id="pcStatusText">проверяю…</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn desktop-only" id="btnMicToggle" type="button" aria-label="Выключить прослушивание (Ctrl+Alt+M)" title="Выключить прослушивание (Ctrl+Alt+M)">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" type="button" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+        <button class="icon-btn desktop-only" id="btnHide" type="button" aria-label="Спрятать в трей" title="Спрятать в трей">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage" aria-live="polite">
+      <canvas id="core" aria-hidden="true"></canvas>
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div class="state" id="stateLabel">ожидание</div>
+      <div class="hint" id="hint">Скажи «Альтрон» или напиши ниже</div>
+    </section>
+
+    <section class="chat" id="chat" aria-label="Диалог"></section>
+
+    <nav class="quick" id="quick" aria-label="Быстрые команды">
+      <button type="button" data-quick="browser">Браузер</button>
+      <button type="button" data-quick="youtube">YouTube</button>
+      <button type="button" data-quick="play">Пауза/Играть</button>
+      <button type="button" data-quick="next">Трек ›</button>
+      <button type="button" data-quick="vol_down">Тише</button>
+      <button type="button" data-quick="vol_up">Громче</button>
+      <button type="button" data-quick="mute">Без звука</button>
+      <button type="button" data-quick="lock">Блокировка</button>
+      <button type="button" data-quick="mic_pause">Микрофон ПК</button>
+      <button type="button" data-quick="sleep" class="danger">Сон</button>
+      <button type="button" data-quick="shutdown" class="danger">Выключить</button>
+    </nav>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="input" type="text" placeholder="Спроси или прикажи…" aria-label="Сообщение" enterkeyhint="send">
+      <button class="send" type="submit" aria-label="Отправить">
+        <svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button class="mic" id="mic" type="button" aria-label="Говорить" title="Говорить">
+        <svg class="ico-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <svg class="ico-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- подтверждение опасного действия -->
+  <div class="sheet" id="confirmSheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-title">Нужно подтверждение</div>
+      <p id="confirmText"></p>
+      <button type="button" class="btn primary" id="confirmVoice">Сказать «да» голосом</button>
+      <div class="row">
+        <button type="button" class="btn" id="confirmYes">Да</button>
+        <button type="button" class="btn ghost" id="confirmNo">Нет</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- настройки -->
+  <aside class="drawer" id="settings" hidden aria-label="Настройки">
+    <div class="drawer-head">
+      <h2>Настройки</h2>
+      <button class="icon-btn" id="btnCloseSettings" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+
+      <fieldset id="connBox">
+        <legend>Подключение к ПК</legend>
+        <label>Адрес ПК
+          <input id="setServer" type="url" placeholder="https://xxxx.trycloudflare.com или http://192.168.1.5:8765">
+        </label>
+        <label>Токен
+          <input id="setToken" type="password" placeholder="из файла .env на ПК">
+        </label>
+        <button type="button" class="btn primary" id="btnSaveConn">Подключиться</button>
+        <p class="note" id="connNote"></p>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Память обо мне</legend>
+        <ul class="rem-list" id="factList"></ul>
+        <p class="note">Ассистент сам запоминает важное из разговора. Скажи «запомни, что…», «что ты обо мне знаешь?», «забудь, что…».</p>
+        <button type="button" class="btn ghost" id="btnForgetFacts">Забыть всё обо мне</button>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Голос</legend>
+        <label class="switch"><input type="checkbox" id="sSpeak"><span>Отвечать голосом</span></label>
+        <label>Движок голоса
+          <select id="sEngine">
+            <option value="elevenlabs">ElevenLabs — живой облачный голос (нужен ключ)</option>
+            <option value="silero">Офлайн Silero — живой голос (рекомендую)</option>
+            <option value="piper">Офлайн Piper — проще</option>
+            <option value="edge">Онлайн edge-tts — медленнее, нужен интернет</option>
+          </select>
+        </label>
+        <label>Характер голоса
+          <select id="sStyle">
+            <option value="ai">Голос ИИ — студия + лёгкое пространство</option>
+            <option value="studio">Студийный — чистый и естественный</option>
+            <option value="soft">Мягкий — спокойный и естественный</option>
+            <option value="classic">Прежний — низкий металлический</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="sThink"><span>Обдумывать сложные вопросы (точнее, ~20 с)</span></label>
+        <label class="switch desktop-only"><input type="checkbox" id="sBarge"><span>Перебивать голосом: «Альтрон» или «стоп», пока он говорит</span></label>
+        <label>Онлайн-голос
+          <select id="sVoice"></select>
+        </label>
+        <label>Скорость речи <output id="oRate"></output>
+          <input type="range" id="sRate" min="-30" max="30" step="1">
+        </label>
+        <label>Высота голоса <output id="oPitch"></output>
+          <input type="range" id="sPitch" min="-20" max="10" step="1">
+        </label>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Обращение по имени (на ПК)</legend>
+        <label class="switch"><input type="checkbox" id="sWake"><span>Слушать имя «Альтрон»</span></label>
+        <label class="desktop-only">Микрофон
+          <select id="sMic"></select>
+        </label>
+        <p class="note desktop-only" id="micNote"></p>
+        <label>Строгость распознавания <output id="oSens"></output>
+          <input type="range" id="sSens" min="0.3" max="0.9" step="0.05">
+        </label>
+        <p class="note">Больше — меньше ложных срабатываний, но нужно говорить чётче.</p>
+        <label>Прятать окно через, сек <output id="oHide"></output>
+          <input type="range" id="sHide" min="2" max="20" step="1">
+        </label>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Мозг</legend>
+        <label>Локальная модель
+          <select id="sModel"></select>
+        </label>
+        <label>Claude API
+          <select id="sClaude">
+            <option value="off">выключен</option>
+            <option value="auto">для сложных вопросов</option>
+            <option value="always">всегда</option>
+          </select>
+        </label>
+        <p class="note" id="claudeNote"></p>
+        <label class="switch"><input type="checkbox" id="sProactive"><span>Предупреждать самому (батарея, диск, память)</span></label>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Разрешения</legend>
+        <p class="note">Что Альтрон может делать сам в многошаговых задачах. «Спрашивать» — каждый раз ждёт «да».
+          Закрыть программу, отправить сообщение и выключить ПК он спрашивает всегда.</p>
+        <div id="permList" class="perm-list"></div>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Доступ из любого места</legend>
+        <label class="switch"><input type="checkbox" id="sTunnel"><span>HTTPS-туннель (Cloudflare)</span></label>
+        <p class="note" id="tunnelNote">Создаёт адрес https://…trycloudflare.com. Он меняется при каждом запуске.</p>
+        <div class="qr-wrap desktop-only" id="qrWrap" hidden>
+          <img id="qrImg" alt="QR-код для телефона">
+          <p class="note">Наведи камеру телефона — ULTRON откроется уже с токеном.</p>
+          <code id="qrLink"></code>
+        </div>
+        <div class="desktop-only">
+          <button type="button" class="btn" id="btnLanQr">QR для домашней Wi-Fi</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Напоминания</legend>
+        <ul class="rem-list" id="remList"></ul>
+      </fieldset>
+
+      <fieldset class="needs-conn">
+        <legend>Данные</legend>
+        <button type="button" class="btn" id="btnClearHistory">Очистить историю диалога</button>
+        <button type="button" class="btn desktop-only" id="btnOpenData">Открыть папку настроек (.env)</button>
+        <button type="button" class="btn ghost" id="btnForget">Забыть этот ПК на телефоне</button>
+        <p class="note" id="dataNote"></p>
+      </fieldset>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="orb.js?v=20"></script>
+  <script src="avatars.js?v=20"></script>
+  <script src="app.js?v=23"></script>
+</body>
+</html>

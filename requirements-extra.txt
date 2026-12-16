@@ -1,0 +1,8 @@
+# Необязательное — ставит  install.ps1 -Full
+#   torch (CPU)          — живой голос Silero (иначе говорит голосом Piper)
+#   mediapipe + opencv   — управление жестами через камеру и «рука-мышь»
+#   libzim               — офлайн-Википедия (ZIM-файл кладётся отдельно)
+# torch ставится отдельно с индекса PyTorch:  uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+mediapipe==1.2.3
+opencv-contrib-python==5.1.0.95
+libzim==4.0.0

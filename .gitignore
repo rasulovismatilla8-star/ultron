@@ -1,0 +1,22 @@
+# окружение и сборки
+venv/
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.part
+
+# модели и программы скачивает install.ps1
+models/
+tools/uv/
+tools/cloudflared.exe
+
+# личные данные — на всякий случай (сами они лежат в %APPDATA%\ALTRON, не в этой папке)
+.env
+*.env
+settings.json
+history.json
+profile.json
+logs/
+*.log

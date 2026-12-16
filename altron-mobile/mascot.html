@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ULTRON Bot</title>
+<style>
+  @font-face { font-family: Orbitron; src: url(fonts/orbitron.woff2) format("woff2"); }
+  html, body { margin: 0; height: 100%; overflow: hidden; user-select: none;
+    background: radial-gradient(110% 90% at 85% 95%, #0d2a4a 0%, #071324 55%, #040a14 100%);
+    font-family: "Segoe UI", system-ui, sans-serif; color: #dff6ff; }
+  #frame { position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+    border: 1px solid rgba(80,210,255,.35); box-shadow: inset 0 0 40px rgba(40,170,255,.12); }
+  #frame::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, #6fe0ff, transparent); opacity: .8; }
+  #grid { position: absolute; inset: 0; opacity: .25; pointer-events: none;
+    background-image: linear-gradient(rgba(80,200,255,.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(80,200,255,.12) 1px, transparent 1px); background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(circle at 85% 90%, #000 0%, transparent 70%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #bubble { position: absolute; left: 16px; right: 150px; bottom: 112px; min-height: 40px; max-height: calc(100% - 130px);
+    display: flex; flex-direction: column; box-sizing: border-box;
+    padding: 12px 14px 12px; border-radius: 16px 16px 4px 16px;
+    background: linear-gradient(160deg, rgba(14,36,64,.96), rgba(6,14,28,.96));
+    border: 1px solid rgba(80,210,255,.45);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.55), 0 0 26px rgba(40,190,255,.22) inset;
+    opacity: 0; transform: translateY(10px) scale(.96); transform-origin: 100% 100%;
+    transition: opacity .35s, transform .35s cubic-bezier(.2,1.4,.4,1); overflow: hidden; }
+  #bubble.on { opacity: 1; transform: none; }
+  #bubble.problem { border-color: rgba(255,120,90,.6);
+    box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 26px rgba(255,90,60,.2) inset; }
+  #head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    font: 600 10px Orbitron, "Segoe UI", sans-serif; letter-spacing: .14em; color: #6fd8ff; text-transform: uppercase; }
+  #bubble.problem #head { color: #ff9d7a; }
+  #dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor;
+    animation: pulse 1s infinite; }
+  #close { margin-left: auto; cursor: pointer; opacity: .6; font: 14px "Segoe UI"; letter-spacing: 0; }
+  #close:hover { opacity: 1; }
+  #text { font-size: 13.5px; line-height: 1.45; min-height: 0; flex: 1; overflow-y: auto; white-space: pre-wrap; }
+  #text::-webkit-scrollbar { width: 4px; } #text::-webkit-scrollbar-thumb { background: #2a5a80; border-radius: 4px; }
+  .caret { display: inline-block; width: 7px; height: 14px; background: #6fd8ff; vertical-align: -2px; margin-left: 2px;
+    animation: blink .8s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #stop { display: none; margin-top: 8px; align-self: flex-start; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    font: 600 11px Orbitron, "Segoe UI", sans-serif; letter-spacing: .1em; color: #ffd9d0; background: rgba(255,80,60,.18);
+    border: 1px solid rgba(255,110,90,.6); }
+  #stop:hover { background: rgba(255,80,60,.35); }
+  body.pilot #stop { display: inline-block; }
+  #steps { display: none; list-style: none; margin: 6px 0 0; padding: 0; font-size: 11.5px; color: #9fc6e0; max-height: 64px; overflow: hidden; }
+  body.pilot #steps { display: block; }
+  #steps li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .55; }
+  #steps li:last-child { opacity: 1; color: #dff6ff; }
+  #bubble.ask { border-color: rgba(255,200,80,.7); } #bubble.ask #head { color: #ffd35a; }
+  @keyframes pulse { 50% { opacity: .35; } }
+</style>
+</head>
+<body>
+<div id="grid"></div><canvas id="c"></canvas><div id="frame"></div>
+<div id="bubble"><div id="head"><span id="dot"></span><span id="title">ULTRON · сканер</span><span id="close" title="Закрыть">✕</span></div>
+  <div id="text"></div><ul id="steps"></ul><button id="stop" type="button">■ Стоп</button></div>
+<script>
+"use strict";
+const qs = new URLSearchParams(location.search);
+const cv = document.getElementById("c"), cx = cv.getContext("2d");
+const bubble = document.getElementById("bubble"), tEl = document.getElementById("text"), title = document.getElementById("title");
+let W = 0, H = 0, DPR = 1;
+function fit() { DPR = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener("resize", fit); fit();
+if (qs.get("solid")) document.body.classList.add("solid");
+
+// ---------- состояние
+const S = { stage: "idle", t0: performance.now(), problem: false, text: "", shown: 0, mood: "calm",
+  x: 0, y: 0, parts: [], scan: 0 };
+const home = () => ({ x: W - 80, y: H - 96 });
+function stage(name) { S.stage = name; S.t0 = performance.now(); }
+const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const easeIn = t => Math.pow(Math.min(1, Math.max(0, t)), 2.2);
+
+function say(text, problem) {
+  S.text = text || ""; S.shown = 0; S.problem = !!problem; S.mood = problem ? "alert" : "happy";
+  bubble.classList.toggle("problem", S.problem);
+  title.textContent = S.problem ? "ULTRON · нашёл проблему" : "ULTRON · всё спокойно";
+  bubble.classList.add("on"); stage("say");
+  for (let i = 0; i < 26; i++) burst(S.x, S.y - 20, S.problem ? "#ff8a66" : "#5fe3ff");
+}
+function scanning() { bubble.classList.add("on"); bubble.classList.remove("problem");
+  title.textContent = "ULTRON · сканирую экран"; S.text = ""; S.shown = 0; S.mood = "focus";
+  tEl.innerHTML = 'Смотрю, что тут у тебя<span class="caret"></span>'; stage("scan"); }
+
+document.getElementById("close").onclick = () => { if (document.body.classList.contains("pilot")) stopPilot(); else leave(true); };
+document.getElementById("stop").onclick = () => stopPilot();
+function stopPilot() { if (window.pywebview && pywebview.api.autopilot_stop) pywebview.api.autopilot_stop(); }
+const stepsEl = document.getElementById("steps");
+function addStep(t) {
+  t = String(t || "").replace(/\s+/g, " ").trim(); if (!t) return;
+  const li = document.createElement("li"); li.textContent = t; stepsEl.appendChild(li);
+  while (stepsEl.children.length > 4) stepsEl.firstChild.remove();
+}
+function pilot(task) {
+  document.body.classList.add("pilot"); stepsEl.innerHTML = "";
+  bubble.classList.remove("problem", "ask"); bubble.classList.add("on");
+  title.textContent = "ULTRON · автопилот"; S.mood = "focus"; S.problem = false;
+  S.text = "Задача: " + (task || ""); S.shown = 0; stage("say"); S.pilot = true;
+  for (let i = 0; i < 20; i++) burst(S.x, S.y - 20, "#5fe3ff");
+}
+function pilotSay(t, ask) {
+  bubble.classList.toggle("ask", !!ask);
+  title.textContent = ask ? "ULTRON · нужно твоё «да»" : "ULTRON · автопилот";
+  S.text = t || ""; S.shown = 0; S.mood = ask ? "alert" : "focus"; stage("say");
+}
+function pilotEnd(t) {
+  document.body.classList.remove("pilot"); S.pilot = false; bubble.classList.remove("ask");
+  title.textContent = "ULTRON · готово"; S.text = t || "Готово."; S.shown = 0; S.mood = "happy"; stage("say");
+  for (let i = 0; i < 30; i++) burst(S.x, S.y - 20, "#7ff5c3");
+}
+cv.addEventListener("click", () => { if (S.stage === "say") leave(true); });
+function leave(user) {
+  bubble.classList.remove("on"); stage("leave");
+  if (user && window.pywebview && pywebview.api.mascot_close) pywebview.api.mascot_close();
+}
+
+function burst(x, y, col) {
+  const a = Math.random() * Math.PI * 2, v = 0.6 + Math.random() * 2.2;
+  S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.6, life: 1, col, r: 1 + Math.random() * 2.2 });
+}
+
+// ---------- рисование робота (стиль Agent Room)
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect(x, y, w, h, r); }
+function drawBot(x, y, t, tilt) {
+  const u = 1.15, col = S.problem && S.stage === "say" ? "#ff7a5c" : "#39d4ff";
+  cx.save(); cx.translate(x, y); cx.rotate(tilt); cx.scale(u, u);
+  // тень-ореол
+  const g = cx.createRadialGradient(0, 0, 4, 0, 0, 70); g.addColorStop(0, col + "33"); g.addColorStop(1, "transparent");
+  cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, 70, 0, 7); cx.fill();
+  // реактивное пламя
+  const fl = 14 + Math.sin(t * 40) * 3 + (S.stage === "in" || S.stage === "leave" ? 10 : 0);
+  const fg = cx.createLinearGradient(0, 30, 0, 30 + fl);
+  fg.addColorStop(0, "#fff"); fg.addColorStop(.3, col); fg.addColorStop(1, "transparent");
+  cx.fillStyle = fg; cx.beginPath(); cx.moveTo(-7, 30); cx.quadraticCurveTo(0, 30 + fl * 1.4, 7, 30); cx.fill();
+  // корпус
+  const bg = cx.createLinearGradient(-22, 0, 22, 30); bg.addColorStop(0, "#e9f3fb"); bg.addColorStop(1, "#8aa3b9");
+  cx.fillStyle = bg; rr(-20, 2, 40, 30, 12); cx.fill();
+  cx.strokeStyle = "#0b1726"; cx.lineWidth = 1.4; cx.stroke();
+  // ядро на груди
+  const pul = .6 + Math.sin(t * 5) * .4;
+  cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 12 * pul;
+  cx.beginPath(); cx.arc(0, 16, 5, 0, 7); cx.fill(); cx.shadowBlur = 0;
+  // руки
+  const wave = S.stage === "say" ? Math.sin(t * 7) * .5 : S.stage === "scan" ? -.9 : Math.sin(t * 2) * .15;
+  cx.strokeStyle = "#c9d8e6"; cx.lineWidth = 5; cx.lineCap = "round";
+  cx.beginPath(); cx.moveTo(-20, 10); cx.lineTo(-30, 20 + Math.sin(t * 2.4) * 2); cx.stroke();
+  cx.save(); cx.translate(20, 10); cx.rotate(-0.6 + wave);
+  cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(12, 10); cx.stroke(); cx.restore();
+  // голова
+  const hg = cx.createLinearGradient(-26, -40, 26, 0); hg.addColorStop(0, "#f4f9fd"); hg.addColorStop(1, "#9db4c8");
+  cx.fillStyle = hg; rr(-26, -38, 52, 38, 16); cx.fill(); cx.stroke();
+  // антенна
+  cx.strokeStyle = "#9db4c8"; cx.lineWidth = 2.4; cx.beginPath(); cx.moveTo(0, -38); cx.lineTo(0, -50); cx.stroke();
+  cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 14 * pul;
+  cx.beginPath(); cx.arc(0, -53, 4.2, 0, 7); cx.fill(); cx.shadowBlur = 0;
+  // визор
+  const vg = cx.createLinearGradient(0, -32, 0, -8); vg.addColorStop(0, "#0d2238"); vg.addColorStop(1, "#04101d");
+  cx.fillStyle = vg; rr(-20, -31, 40, 24, 10); cx.fill();
+  cx.fillStyle = "rgba(255,255,255,.09)"; rr(-17, -29, 22, 6, 3); cx.fill();
+  // глаза: эмоции
+  cx.fillStyle = col; cx.strokeStyle = col; cx.shadowColor = col; cx.shadowBlur = 10; cx.lineWidth = 2.6;
+  const blink = (t % 3.6) < 0.12;
+  const look = S.stage === "scan" ? Math.sin(t * 3) * 5 : 0;
+  for (const sx of [-9, 9]) {
+    const ex = sx + look, ey = -19;
+    if (blink) { cx.beginPath(); cx.moveTo(ex - 4, ey); cx.lineTo(ex + 4, ey); cx.stroke(); continue; }
+    if (S.mood === "happy") { cx.beginPath(); cx.arc(ex, ey + 2, 4.5, Math.PI * 1.1, Math.PI * 1.9); cx.stroke(); }
+    else if (S.mood === "alert") {
+      cx.beginPath(); cx.arc(ex, ey, 4, 0, 7); cx.fill();
+      cx.beginPath(); cx.moveTo(ex - 5, ey - 8 + (sx < 0 ? 2 : -1)); cx.lineTo(ex + 5, ey - 8 + (sx < 0 ? -1 : 2)); cx.stroke();
+    } else { rr(ex - 3.5, ey - 5, 7, 10, 3.5); cx.fill(); }
+  }
+  // рот-индикатор речи
+  if (S.stage === "say" && S.shown < S.text.length) {
+    cx.beginPath(); for (let i = -8; i <= 8; i += 2) cx.lineTo(i, -11 + Math.sin(t * 30 + i) * 1.6); cx.stroke();
+  }
+  cx.shadowBlur = 0; cx.restore();
+}
+
+function drawScan(x, y, t) {
+  // луч-сканер из визора в сторону экрана (влево-вверх) + сетка
+  const k = Math.min(1, (performance.now() - S.t0) / 400);
+  const ang = -2.6 + Math.sin(t * 2.2) * 0.35;
+  cx.save(); cx.translate(x, y - 22); cx.globalAlpha = 0.85 * k;
+  const len = Math.max(W, H);
+  const gr = cx.createRadialGradient(0, 0, 0, 0, 0, len * .8);
+  gr.addColorStop(0, "rgba(80,220,255,.45)"); gr.addColorStop(1, "rgba(80,220,255,0)");
+  cx.fillStyle = gr; cx.beginPath(); cx.moveTo(0, 0);
+  cx.arc(0, 0, len, ang - .22, ang + .22); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(160,240,255,.8)"; cx.lineWidth = 1.2;
+  cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len); cx.stroke();
+  cx.restore();
+}
+
+// ---------- цикл
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(50, now - last) / 1000; last = now;
+  const t = now / 1000, e = (now - S.t0) / 1000, h = home();
+  cx.clearRect(0, 0, W, H);
+  let x = h.x, y = h.y + Math.sin(t * 2.2) * 5, tilt = Math.sin(t * 1.7) * .05;
+  if (S.stage === "idle") { requestAnimationFrame(frame); return; }
+  if (S.stage === "in") {
+    const k = ease(e / 0.9);
+    x = h.x + (1 - k) * 220; y = h.y - (1 - k) * 160 + Math.sin(k * Math.PI) * -20; tilt = -(1 - k) * .5;
+    if (Math.random() < .7) burst(x + 8, y + 30, "#5fe3ff");
+    if (e > 0.9) { S.stage = "hover"; }
+  } else if (S.stage === "leave") {
+    const k = easeIn(e / 0.9);
+    x = h.x + k * 260; y = h.y - k * 300; tilt = k * .6;
+    if (Math.random() < .9) burst(x, y + 30, "#5fe3ff");
+  }
+  S.x = x; S.y = y;
+  if (S.stage === "scan" || (S.pilot && S.shown >= S.text.length)) drawScan(x, y, t);
+  // частицы
+  S.parts = S.parts.filter(p => (p.life -= dt * 1.4) > 0);
+  for (const p of S.parts) { p.x += p.vx; p.y += p.vy; p.vy += .03;
+    cx.globalAlpha = p.life; cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  drawBot(x, y, t, tilt);
+  // печать текста
+  if (S.stage === "say" && S.shown < S.text.length) {
+    S.shown = Math.min(S.text.length, S.shown + dt * 55);
+    const n = Math.floor(S.shown);
+    tEl.textContent = S.text.slice(0, n); if (n < S.text.length) tEl.insertAdjacentHTML("beforeend", '<span class="caret"></span>');
+    tEl.scrollTop = tEl.scrollHeight;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function onEvent(ev) {
+  if (ev.type !== "mascot") return;
+  if (ev.stage === "in") { S.parts = []; S.problem = false; S.mood = "calm"; bubble.classList.remove("on"); stage("in"); }
+  else if (ev.stage === "scan") scanning();
+  else if (ev.stage === "leave") { document.body.classList.remove("pilot"); S.pilot = false; leave(false); }
+  else if (ev.stage === "pilot") { if (S.stage === "idle" || S.stage === "leave") { S.parts = []; stage("in"); setTimeout(() => pilot(ev.text), 900); } else pilot(ev.text); }
+  else if (ev.stage === "step") addStep(ev.text);
+  else if (ev.stage === "say") { if (S.pilot) { pilotSay(ev.text, false); addStep("🗣 " + ev.text); } else say(ev.text, ev.problem); }
+  else if (ev.stage === "ask") pilotSay(ev.text, true);
+  else if (ev.stage === "end") pilotEnd(ev.text);
+}
+
+// демо для проверки без приложения: ?demo=scan | say | problem
+if (qs.get("demo")) {
+  onEvent({ type: "mascot", stage: "in" });
+  const d = qs.get("demo");
+  if (d === "pilot") { setTimeout(() => { onEvent({ type: "mascot", stage: "pilot", text: "создай репозиторий ultron-test на GitHub" });
+    ["👁 Посмотрел на экран", "🌐 Открыл github.com/new", "🖱 поле Repository name (412,318)", "⌨ Напечатал ultron-test"].forEach((x) => onEvent({ type: "mascot", stage: "step", text: x }));
+    onEvent({ type: "mascot", stage: "say", text: "Жму Create repository" }); }, 300); }
+  else
+  setTimeout(() => {
+    if (d === "scan") onEvent({ type: "mascot", stage: "scan" });
+    else onEvent({ type: "mascot", stage: "say", problem: d === "problem",
+      text: d === "problem" ? "В терминале ошибка: модуль requests не найден. Установи его командой pip install requests и запусти скрипт снова."
+        : "Проблем не вижу: открыт VS Code с проектом ULTRON, всё собирается. Совет: закрой лишние вкладки, их уже двенадцать." });
+  }, 1000);
+} else {
+  async function poll() {
+    for (;;) {
+      try {
+        if (window.pywebview && pywebview.api && pywebview.api.poll) {
+          const evs = await pywebview.api.poll(); (evs || []).forEach(onEvent);
+        } else await new Promise(r => setTimeout(r, 300));
+      } catch (e) { await new Promise(r => setTimeout(r, 500)); }
+    }
+  }
+  poll();
+}
+</script>
+</body>
+</html>

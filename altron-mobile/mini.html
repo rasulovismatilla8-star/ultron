@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U.L.T.R.O.N.</title>
+  <link rel="stylesheet" href="mini.css?v=1">
+</head>
+<body data-state="idle">
+  <header class="bar pywebview-drag-region">
+    <canvas id="core" width="88" height="88" aria-hidden="true"></canvas>
+    <div class="who">
+      <div class="name">U.L.T.R.O.N.</div>
+      <div class="state" id="state" role="status" aria-live="polite">Онлайн</div>
+    </div>
+    <button type="button" class="ib" id="btnFull" title="Во весь экран — дальше все разговоры на большой панели" aria-label="Во весь экран">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="ib" id="btnHide" title="Спрятать" aria-label="Спрятать">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+
+  <section class="mouse" id="mouse" hidden aria-live="polite">
+    <img id="mouseImg" alt="Камера">
+    <div class="mouse-info">
+      <b>🖱 Палец — мышь</b>
+      <div id="mouseLast">Покажи указательный палец</div>
+      <div class="mouse-legend">👆 тычок — клик · 👆👆 двойной · 👆 держать 1 с — правая · 👋 окна · ✋ 1 с — назад к голограммам · ✊ 1 с — выключить</div>
+    </div>
+    <button type="button" id="mouseStop">Стоп</button>
+  </section>
+  <main class="talk" id="talk" aria-live="polite">
+    <div class="user" id="user"></div>
+    <div class="reply" id="reply">Скажи «Ультрон» — я здесь.</div>
+    <div class="steps" id="steps"></div>
+    <div class="files" id="files"></div>
+  </main>
+
+  <div class="confirm" id="confirm" hidden>
+    <span id="confirmText"></span>
+    <div><button type="button" id="cYes">Да</button><button type="button" id="cNo" class="ghost">Нет</button></div>
+  </div>
+
+  <footer class="input">
+    <button type="button" class="mic" id="btnMic" aria-label="Говорить"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <div class="field">
+      <canvas id="wave" width="400" height="36" aria-hidden="true"></canvas>
+      <form id="form" autocomplete="off"><input id="text" type="text" placeholder="Напиши Ультрону…" aria-label="Сообщение"></form>
+    </div>
+    <button type="button" class="stop" id="btnStop" aria-label="Замолчать" title="Замолчать"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg></button>
+  </footer>
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script src="mini.js?v=1"></script>
+</body>
+</html>
