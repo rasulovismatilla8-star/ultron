@@ -124,4 +124,4 @@ install.ps1       установщик · AGENTS.md — инструкция д�
 Код — [MIT](LICENSE). Модели скачиваются со страниц авторов и идут под своими лицензиями — см. [THIRD_PARTY.md](THIRD_PARTY.md)
 (голос Silero — только для некоммерческого использования).
 
-<div align="center"><sub>Сделано в <b>Dream Industries</b> · Dream Bigger.</sub></div>
+<div align="center"><sub>Сделано в <b>RII Industries</b> · Dream Bigger.</sub></div>

@@ -1,4 +1,4 @@
-"""Лента новостей для главной панели: футбол, Узбекистан, программирование.
+"""Лента новостей для главной панели: футбол и программирование.
 
 Только бесплатные RSS-ленты, без ключей. Кеш на 10 минут — панель сама обновляется, новые новости подсвечиваются.
 Ссылки открываются только из этой ленты (страницы новостей не могут ничего «приказать» Ультрону).
@@ -20,7 +20,6 @@ log = logging.getLogger("altron.news")
 
 CATS = {
     "football": {"name": "Футбол", "color": "#38f0b0"},
-    "uz": {"name": "Узбекистан", "color": "#1eb5ea"},
     "code": {"name": "Программирование", "color": "#ffc24a"},
 }
 
@@ -32,8 +31,6 @@ def _gnews(q: str) -> str:
 
 FEEDS = [
     ("football", "Чемпионат", "https://www.championat.com/rss/news/football/"),
-    ("uz", "Kun.uz", "https://kun.uz/ru/news/rss"),
-    ("uz", "Газета.uz", "https://www.gazeta.uz/ru/rss/"),
     ("code", "Хабр", "https://habr.com/ru/rss/hubs/programming/articles/?fl=ru"),
 ]
 SPAM_RE = re.compile(r"прогноз|ставк|коэффициент|букмекер|бонус за|промокод|казино", re.I)
@@ -121,7 +118,7 @@ async def feed(cat: str = "all", limit: int = 60) -> dict:
     else:
         # «Все»: понемногу из каждой ленты, вперемешку по времени
         rest = items
-        quota = {"football": 18, "uz": 16, "code": 10}
+        quota = {"football": 24, "code": 16}
         picked = []
         for x in rest:
             if quota.get(x["cat"], 0) > 0:
@@ -139,8 +136,8 @@ def known_url(url: str) -> bool:
 
 # ---------------------------------------------------------------- голосом: «какие новости в футболе»
 
-ASK_RE = re.compile(r"(новост\w*|что нового|что слышно)\b.{0,40}?(футбол\w*|узбекистан\w*|"
-                    r"ташкент\w*|программирован\w*|айти|it\b|разработ\w*)|"
+ASK_RE = re.compile(r"(новост\w*|что нового|что слышно)\b.{0,40}?(футбол\w*|"
+                    r"программирован\w*|айти|it\b|разработ\w*)|"
                     r"(футбол\w*)\W+(новост\w*|что нового)", re.I)
 
 
@@ -151,8 +148,6 @@ def wants(text: str) -> str | None:
     t = m.group(0).lower()
     if "футбол" in t:
         return "football"
-    if re.search(r"узбекистан|ташкент", t):
-        return "uz"
     return "code"
 
 
@@ -161,7 +156,7 @@ async def say(cat: str, n: int = 4) -> str:
     if not d["items"]:
         return "[concern] Ленту новостей сейчас загрузить не получилось — нет связи с источниками."
     intro = {"football": "[calm] Что в футболе.",
-             "uz": "[calm] Новости Узбекистана.", "code": "[curious] Что нового в программировании."}[cat]
+             "code": "[curious] Что нового в программировании."}[cat]
     heads = " ".join(f"{x['title'].rstrip('.')}." for x in d["items"][:n])
     return f"{intro} {heads} Остальное — в ленте на главной панели."
 

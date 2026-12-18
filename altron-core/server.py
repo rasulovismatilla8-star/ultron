@@ -711,7 +711,7 @@ async def chat_stream(text: str, confirm_id: str | None, source: str):
             ok, msg = publish.start(proj, publish.target_of(text))
             flow = ("[joy] " if ok else "[calm] ") + msg
     if flow is None and (ncat := news.wants(text)):
-        flow = await news.say(ncat)                     # «какие новости футбола / Узбекистана / в IT»
+        flow = await news.say(ncat)                     # «какие новости футбола / в IT»
     if flow is None and agentroom.ready() and (proj := agentroom.wants_improve(text)):
         # «доработай змейку: добавь уровни» — команда дорабатывает существующий проект (с резервной копией)
         if agentroom.busy():

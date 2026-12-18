@@ -35,9 +35,6 @@ async def morning() -> str:
     done = [h for h in agentroom.state().get("history", []) if h.get("ts", 0) > day and h.get("ok")]
     if done:
         parts.append(f"Команда агентов недавно закончила: {done[-1]['task'][:80]}.")
-    uz = await news.headlines("uz", 1)
-    if uz:
-        parts.append("В Узбекистане: " + uz[0].rstrip(".") + ".")
     q = await agentroom.quota()
     if q:
         parts.append(f"Бесплатных запросов на сегодня: {q['remaining']} из {q['limit']}.")

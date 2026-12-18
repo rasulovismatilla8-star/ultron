@@ -923,10 +923,10 @@
   function applyTheme() { const t = LS.get("theme", "cyan"); if (t === "cyan") delete document.body.dataset.theme; else document.body.dataset.theme = t; }
 
   // ---------------------------------------------------------------- лента новостей (справа на главной)
-  // Футбол, Узбекистан, программирование. Сервер обновляет ленты каждые 10 минут,
+  // Футбол и программирование. Сервер обновляет ленты каждые 10 минут,
   // панель подтягивает их сама; свежие новости подсвечиваются.
   const NW = { cat: LS.get("newsCat", "all"), items: [], seen: new Set(LS.get("newsSeen", [])), timer: 0 };
-  const NEWS_TABS = [["all", "Все"], ["football", "Футбол"], ["uz", "Узбекистан"], ["code", "Код"]];
+  const NEWS_TABS = [["all", "Все"], ["football", "Футбол"], ["code", "Код"]];
   function ago(ts) {
     const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
     return m < 1 ? "только что" : m < 60 ? m + " мин" : m < 1440 ? Math.round(m / 60) + " ч" : Math.round(m / 1440) + " д";
