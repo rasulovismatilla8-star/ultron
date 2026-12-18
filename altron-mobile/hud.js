@@ -707,11 +707,11 @@
   }
 
   // ---------------------------------------------------------------- страницы
-  const PAGES = ["home", "perf", "memory", "room", "portfolio", "settings"];
+  const PAGES = ["home", "perf", "memory", "room", "portfolio", "guide", "settings"];
   function showPage(p) {
     S.page = p; document.body.dataset.page = p;
     $$(".pages button").forEach((b) => (b.dataset.page === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-    $("#pageHome").hidden = p !== "home"; $("#pagePerf").hidden = p !== "perf"; $("#pageMemory").hidden = p !== "memory"; $("#pageSettings").hidden = p !== "settings"; $("#pageRoom").hidden = p !== "room"; $("#pagePortfolio").hidden = p !== "portfolio";
+    $("#pageHome").hidden = p !== "home"; $("#pagePerf").hidden = p !== "perf"; $("#pageMemory").hidden = p !== "memory"; $("#pageSettings").hidden = p !== "settings"; $("#pageRoom").hidden = p !== "room"; $("#pagePortfolio").hidden = p !== "portfolio"; $("#pageGuide").hidden = p !== "guide";
     if (p === "portfolio") loadPortfolio();
     if (p === "room") startRoom();
     if (p === "perf") loadPerf(); if (p === "memory") loadMemory(); if (p === "settings") loadSettings();

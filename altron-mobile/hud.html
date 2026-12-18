@@ -49,6 +49,7 @@
       <button type="button" data-page="memory"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 002 5 3 3 0 006 0V6a2 2 0 00-3-2zM15 4a3 3 0 013 3 3 3 0 012 5 3 3 0 01-2 5 3 3 0 01-6 0"/></svg><span><b>Память</b><small>Воспоминания и контекст</small></span></button>
       <button type="button" data-page="room"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span><b>Agent Room</b><small>Автономные агенты</small></span></button>
       <button type="button" data-page="portfolio"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 00-.9-2.4c3-.3 6.2-1.5 6.2-6.7a5.2 5.2 0 00-1.4-3.6 4.8 4.8 0 00-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 00-6.6 0C6.1 1.9 5 2.2 5 2.2a4.8 4.8 0 00-.1 3.6 5.2 5.2 0 00-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3 3 0 00-.9 2.3V22"/></svg><span><b>Портфолио</b><small>GitHub и проекты</small></span></button>
+      <button type="button" data-page="guide"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h6M8 11h6"/></svg><span><b>Управление</b><small>Команды, жесты, клавиши</small></span></button>
       <button type="button" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span><b>Настройки</b><small>Голос, ключи, тема</small></span></button>
     </nav>
     <div class="brand-card" title="RII Industries — Dream Bigger.">
@@ -380,6 +381,38 @@
   </div>
 
   <!-- НАСТРОЙКИ -->
+  <!-- УПРАВЛЕНИЕ: все команды, функции и жесты -->
+  <main class="page page-guide" id="pageGuide" hidden>
+    <article class="panel wide">
+      <h2>Как говорить</h2>
+      <table class="tbl gd"><tbody><tr><td>«Альтрон…» или два хлопка</td><td>начать разговор — дальше обычными словами</td></tr><tr><td>«стоп»</td><td>перебить на полуслове</td></tr><tr><td>«всё, спасибо»</td><td>закончить разговор</td></tr><tr><td>Ctrl+Alt+K</td><td>микрофон вкл / выкл</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>Режимы</h2>
+      <table class="tbl gd"><tbody><tr><td>«я пришёл»</td><td>приветствие и главная панель</td></tr><tr><td>«давай начнём работу»</td><td>VS Code и последний проект</td></tr><tr><td>«автопилот: …»</td><td>сам выполнит задачу из нескольких шагов</td></tr><tr><td>«включи режим жестов»</td><td>голограммы программ, управление рукой</td></tr><tr><td>«включи управление мышью рукой»</td><td>палец — это курсор</td></tr><tr><td>«открой панель» / «сверни панель»</td><td>большое окно или маленькое</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>На компьютере</h2>
+      <table class="tbl gd"><tbody><tr><td>«открой VS Code»</td><td>запустит программу</td></tr><tr><td>«закрой окна Edge»</td><td>закроет программу</td></tr><tr><td>«найди файл с отчётом»</td><td>поиск по всему ПК</td></tr><tr><td>«напомни через 20 минут позвонить»</td><td>напоминание или будильник</td></tr><tr><td>«какие у меня напоминания»</td><td>список</td></tr><tr><td>«перескажи экран»</td><td>кратко о том, что открыто</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>Ответы и память</h2>
+      <table class="tbl gd"><tbody><tr><td>«какая погода» / «погода на завтра»</td><td>мгновенно</td></tr><tr><td>«сколько будет 15% от 2400»</td><td>мгновенно</td></tr><tr><td>«какие новости в футболе»</td><td>новости голосом</td></tr><tr><td>«доброе утро»</td><td>брифинг на день</td></tr><tr><td>«запомни, что …» / «что ты обо мне помнишь»</td><td>память о тебе</td></tr><tr><td>«переключись на Sonnet»</td><td>сменить мозг</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>Agent Room — команда агентов</h2>
+      <table class="tbl gd"><tbody><tr><td>«через агентов сделай игру змейка»</td><td>креатор задаст пару вопросов, команда соберёт</td></tr><tr><td>«доработай змейку: добавь уровни»</td><td>доработка с резервной копией</td></tr><tr><td>Портфолио</td><td>опубликовать проект на GitHub или Vercel</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>Жесты (режим жестов, нужна веб-камера)</h2>
+      <table class="tbl gd"><tbody><tr><td>☝ нажми пальцем в воздухе</td><td>клик</td></tr><tr><td>☝☝ два быстрых нажатия</td><td>двойной клик</td></tr><tr><td>☝ задержи нажатие на секунду</td><td>правый клик</td></tr><tr><td>✌ два пальца вверх-вниз</td><td>прокрутка</td></tr><tr><td>🖐 взмах ладонью</td><td>следующее окно</td></tr><tr><td>🖐 ладонь на секунду</td><td>назад к голограммам</td></tr><tr><td>✊ кулак на секунду</td><td>выйти из режима жестов</td></tr></tbody></table>
+    </article>
+    <article class="panel wide">
+      <h2>Горячие клавиши</h2>
+      <table class="tbl gd"><tbody><tr><td>Ctrl+Alt+S</td><td>замолчать · стоп автопилота · выход из «руки-мыши»</td></tr><tr><td>Ctrl+Alt+E</td><td>«что у меня на экране?»</td></tr><tr><td>Ctrl+Alt+K</td><td>микрофон вкл / выкл</td></tr><tr><td>Ctrl+Alt+V</td><td>робот-помощник</td></tr></tbody></table>
+    </article>
+  </main>
+
   <main class="page page-settings" id="pageSettings" hidden>
     <div class="settings" id="settings"></div>
   </main>
